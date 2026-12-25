@@ -1,5 +1,5 @@
 const K='bhdv1';let d;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}
-export const S=Object.assign({done:{},stars:0,spent:0,stk:[],own:['no-hong'],wear:['no-hong'],bad:{},ok:{},days:{},read:{},all:false,rate:1},d||{});
+export const S=Object.assign({done:{},stars:0,spent:0,stk:[],own:['yem'],wear:['yem'],bad:{},ok:{},days:{},read:{},all:false,rate:1},d||{});
 export const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 export const add=(n)=>{S.stars+=n;save()};
 export const mark=(u,ok)=>{if(!u)return;const o=ok?S.ok:S.bad;o[u]=(o[u]||0)+1;save()};

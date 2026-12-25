@@ -19,7 +19,9 @@ export function confetti(n=70){const b=h('div.conf');for(let i=0;i<n;i++)b.appen
 // chữ tô màu: âm đầu xanh, vần đỏ, dấu theo vần
 export const syl=w=>{const p=parse(w);const l=p.i==='gi'&&w.length<4&&p.v==='i'?1:p.i.length;return h('span.sy',{},l?h('span.ci',{},w.slice(0,l)):null,h('span.cv',{},w.slice(l)))};
 export const word=w=>h('span.wd',{},...w.split(' ').flatMap((x,i)=>i?[' ',syl(x)]:[syl(x)]));
-export const spellSeq=(w,onStep)=>spell(w).flatMap((o,i)=>[[()=>onStep?.(i,o)],o.s,40]);
+export const spellSeq=(w,onStep)=>{const o=spell(w);return o.flatMap((q,i)=>[...(i&&q.g!==o[i-1].g?[260]:[]),()=>onStep?.(i,q),q.s,20])};
+// dòng đánh vần: "a – n – an" / "b – an – ban – huyền – bàn (bàn)"
+export function chain(w){const o=spell(w),cs=o.map(q=>h('span',{},q.x)),L=[h('div.cl'),h('div.cl')];let pg=-1;o.forEach((q,i)=>{const r=L[q.g?1:0];if(q.g===2)r.append(' (',cs[i],')');else r.append(...(pg===q.g?[' – ']:[]),cs[i]);pg=q.g});const el=h('div.chain',{},...L.filter(x=>x.childNodes.length));el.hl=i=>cs.forEach((e,k)=>e.classList.toggle('hl',k===i));return el}
 export function sentence(s,{big}={}){ // câu tô chữ theo giọng đọc, chạm từng tiếng để nghe
   const ws=s.split(/\s+/);const sp=ws.map(w=>h('span.kw',{onclick:()=>{const c=w.replace(/[^\p{L}]/gu,'').toLowerCase();stop();sp.forEach(x=>x.classList.remove('hl'));seq([[c]])}},w));
   const el=h('p.sent'+(big?'.big':''),{},...sp.flatMap((x,i)=>i?[' ',x]:[x]));el.hl=i=>sp.forEach((x,j)=>x.classList.toggle('hl',i===j));return el}

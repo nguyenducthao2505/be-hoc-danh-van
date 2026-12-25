@@ -42,17 +42,17 @@ export function splitV(v){ // tách vần -> [chữ, tiếng đọc]
   if(r)out.push([r,V[r]?say1(r):SI[r]]);
   return out;
 }
-// các bước đánh vần 1 tiếng: [{x:chữ hiện, s:tiếng đọc, k:loại}]
+// các bước đánh vần 1 tiếng: [{x:chữ hiện, s:tiếng đọc, k:loại, g:nhóm}]
+// g0 = đánh vần vần (a – nờ – an), g1 = đánh vần tiếng (bờ – an – ban – huyền – bàn), g2 = đọc trơn (bàn)
 export function spell(w){
-  const p=parse(w),o=[];
-  const whole0=build(p.i,p.v,0),stop=isStop(p.v);
-  if(p.i){o.push({x:p.i,s:say1(p.i),k:'i'});o.push({x:p.v,s:sayV(p.v),k:'v'});
-    o.push({x:whole0,s:stop?build(p.i,p.v,2):whole0,k:'b'})}
-  else{ const sp=splitV(p.v);
-    if(sp){sp.forEach(q=>o.push({x:q[0],s:q[1],k:'v'}));}
-    o.push({x:p.v,s:sayV(p.v),k:'b'});}
-  if(p.t){o.push({x:TONES[p.t],s:TONES[p.t],k:'t',t:p.t});o.push({x:w.toLowerCase(),s:w.toLowerCase(),k:'w'})}
-  else o[o.length-1].k='w';
+  const p=parse(w),o=[];w=w.toLowerCase();
+  const whole0=build(p.i,p.v,0),stop=isStop(p.v),sp=splitV(p.v);
+  if(sp){sp.forEach(q=>o.push({x:q[0],s:q[1],k:'p',g:0}));o.push({x:p.v,s:sayV(p.v),k:'v',g:0})}
+  if(p.i){o.push({x:p.i,s:say1(p.i),k:'i',g:1});o.push({x:p.v,s:sayV(p.v),k:'v',g:1});
+    o.push({x:whole0,s:stop?build(p.i,p.v,2):whole0,k:'b',g:1})}
+  else if(!sp)o.push({x:p.v,s:sayV(p.v),k:'v',g:1});
+  if(p.t){o.push({x:TONES[p.t],s:TONES[p.t],k:'t',t:p.t,g:1});o.push({x:w,s:w,k:'b',g:1})}
+  if(o.length>1)o.push({x:w,s:w,k:'w',g:2});else o[0].k='w';
   return o;
 }
 export function spellV(v){const sp=splitV(v);const o=(sp||[]).map(q=>({x:q[0],s:q[1],k:'v'}));o.push({x:v,s:sayV(v),k:'w'});return o}
