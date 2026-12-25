@@ -20,7 +20,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A web/vo; git diff --cached --quiet && exit 0
-          git commit -qm "Cập nhật gói giọng đọc (tự động)"; git pull -q --rebase origin main; git push -q
+          git commit -qm "Cập nhật gói giọng đọc (tự động)"; for k in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort || true; sleep 5; done
           L=$(python3 -c "import json;print(json.load(open('web/vo/times.json'))['thieu'])"); echo "còn thiếu $L"
           gh workflow run build-apk.yml --ref main
           if [ "$L" -gt 0 ]; then sleep 240; gh workflow run voice.yml --ref main; fi

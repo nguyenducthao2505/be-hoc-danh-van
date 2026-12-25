@@ -3,6 +3,9 @@ import json,glob,os,re,numpy as np,cv2
 from PIL import Image
 from scipy import ndimage as nd
 K=json.load(open('art/keys.json'))
+def nostar(im): # xoá dấu sao mờ ở vị trí cố định cách mép phải/dưới ~120 px
+    a=np.array(im);h,w=a.shape[:2];cx,cy,r=(w-120,h-120,29) if h==w else (w-110,h-117,44);Y,X=np.mgrid[:h,:w]
+    m=((np.abs(X-cx)/r)**.62+(np.abs(Y-cy)/r)**.62<=1).astype('uint8');m=cv2.dilate(m,np.ones((3,3)));return Image.fromarray(cv2.inpaint(a,m,5,cv2.INPAINT_TELEA))
 def alpha(im): # tách nền trắng: tô loang từ mép
     a=np.array(im.convert('RGB'));m=(a.min(2)>232).astype('uint8');lab,n=nd.label(m);ed=np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]);bg=np.isin(lab,ed[ed>0])
     fg=(~bg).astype('uint8')*255;fg=cv2.GaussianBlur(fg,(3,3),0);fg=np.where(bg&(fg<90),0,fg);d=np.dstack([a,fg]);return d
@@ -23,9 +26,9 @@ def cells(d,n,cnt): # gán từng mảng hình vào ô chứa tâm
 def bbox(e): ys,xs=np.where(e[...,3]>30);return xs.min(),ys.min(),xs.max()+1,ys.max()+1
 os.makedirs('web/img/w',exist_ok=True);os.makedirs('web/img/s',exist_ok=True);os.makedirs('web/img/bg',exist_ok=True);os.makedirs('web/img/miu',exist_ok=True)
 for f in sorted(glob.glob('art/sheet-*.webp')):
-    id=re.search(r'sheet-(\w+)\.',f)[1];im=Image.open(f).convert('RGB')
+    id=re.search(r'sheet-(\w+)\.',f)[1];im=Image.open(f).convert('RGB');im=nostar(im)
     if id[0] in 'wg':
-        ks=K[id];d=star(alpha(im))
+        ks=K[id];d=alpha(im)
         for k,e in zip(ks,cells(d,3,len(ks))):
             if not k: continue
             if not (e[...,3]>30).any(): print('TRỐNG',id,k);continue
@@ -36,13 +39,10 @@ for f in sorted(glob.glob('art/sheet-*.webp')):
         W,H=im.size;ks=K[id]
         for j,k in enumerate(ks):
             x,y=(j%2)*W//2,(j//2)*H//2;q=5;p=im.crop((x+q,y+q,x+W//2-q,y+H//2-q))
-            if j==3: # che dấu ✦ bằng inpaint
-                a=np.array(p);h,w=a.shape[:2];z=a[int(h*.8):,int(w*.8):];g=cv2.cvtColor(z,cv2.COLOR_RGB2GRAY).astype(int);m=((g-cv2.medianBlur(g.astype('uint8'),31).astype(int))>22).astype('uint8')
-                m=cv2.dilate(m,np.ones((5,5)));z[:]=cv2.inpaint(z,m,4,cv2.INPAINT_TELEA);p=Image.fromarray(a)
             if id[0]=='s': p.save(f'web/img/s/{k}.webp',quality=90,method=6)
             else: p.resize((1280,round(1280*p.height/p.width)),3).save(f'web/img/bg/{k}.webp',quality=84,method=6)
     else: # Miu: ghép khít các nét mặt cùng tư thế
-        d=star(alpha(im));cs=cells(d,2,4);S=im.size[0]//2;nm={'m0':['m-mo','m-a','m-o','m-nham'],'m1':['m-e','m-u','m-ho','m-lo'],'m2':['m-vay','m-nhay','m-chi','m-nghi']}.get(id,[f'{id}-{x}' for x in('mo','a','o','nham')])
+        d=alpha(im);cs=cells(d,2,4);S=im.size[0]//2;nm={'m0':['m-mo','m-a','m-o','m-nham'],'m1':['m-e','m-u','m-ho','m-lo'],'m2':['m-vay','m-nhay','m-chi','m-nghi']}.get(id,[f'{id}-{x}' for x in('mo','a','o','nham')])
         for j,(k,e) in enumerate(zip(nm,cs)):
             x0,y0,x1,y1=bbox(e);c=e[y0:y1,x0:x1]
             if j==0 and id!='m2':ref=(y1-y0)
