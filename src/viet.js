@@ -27,20 +27,14 @@ export function build(i,v,t){
   return i+addTone(v,t);
 }
 const SI={b:'bờ',c:'cờ',k:'ca',ch:'chờ',d:'dờ','đ':'đờ',g:'gờ',gh:'gờ',gi:'di',h:'hờ',kh:'khờ',l:'lờ',m:'mờ',n:'nờ',nh:'nhờ',ng:'ngờ',ngh:'ngờ',p:'pờ',ph:'phờ',qu:'quờ',r:'rờ',s:'sờ',t:'tờ',th:'thờ',tr:'trờ',v:'vờ',x:'xờ'};
-const NUC=['iê','ya','yê','uô','ươ','ia','ua','ưa'];
-const SV={'ă':'á','â':'ớ','iê':'ia','yê':'ia','ya':'ia','uyê':'uya','oă':'oá','uâ':'uớ','uô':'ua','ươ':'ưa',y:'i'};
+const SV={'ă':'á','â':'ớ',y:'i'};
 export const say1=u=>SI[u]||SV[u]||u;
 export const isStop=v=>/(c|ch|p|t)$/.test(v);
 export const sayV=v=>v.length===1?say1(v):(isStop(v)?addTone(v,2):v); // vần khép đọc thanh sắc
-export function splitV(v){ // tách vần -> [chữ, tiếng đọc]
-  if(v.length===1||NUC.includes(v)&&!/ê|ô|ơ/.test(v))return null;
-  const out=[];let r=v;
-  if(/^[ou][aăeâêyơ]/.test(r)&&!/^ua$/.test(r)&&r[0]!=='ư'){ if(!(r.startsWith('uô')))
-    {out.push([r[0],r[0]]);r=r.slice(1)}}
-  if(r==='ya'){out.push(['ya','ia']);return out}
-  const n=NUC.find(x=>r.startsWith(x)&&r.length>x.length);
-  if(n){out.push([n,say1(n)]);r=r.slice(n.length)}else{out.push([r[0],say1(r[0])]);r=r.slice(1)}
-  if(r)out.push([r,V[r]?say1(r):SI[r]||r]);
+export function splitV(v){ // tách vần theo từng chữ cái nguyên âm, rồi tới âm cuối -> [chữ, tiếng đọc]: i – ê – nờ (iên), u – ô – i (uôi)
+  if(v.length===1)return null;
+  const out=[];let i=0;while(i<v.length&&V[v[i]]){out.push([v[i],say1(v[i])]);i++}
+  if(i<v.length)out.push([v.slice(i),SI[v.slice(i)]||v.slice(i)]);
   return out;
 }
 // các bước đánh vần 1 tiếng: [{x:chữ hiện, s:tiếng đọc, k:loại, g:nhóm}]
