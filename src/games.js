@@ -1,5 +1,5 @@
 import {L,ALIAS} from './data.js';import {parse,build,addTone,syl as sylOf,say1,sayV,TONES,isStop} from './viet.js';
-import {h,img,shuf,uniq,btn,show,miu,praise,oops,kit,word,syl,onLeave,bubble,spellSeq} from './ui.js';import {seq,fx,pick,stop} from './audio.js';import {SAY,RULES} from './say.js';import {mark,S} from './store.js';
+import {h,img,shuf,uniq,btn,show,miu,praise,oops,kit,word,syl,onLeave,bubble,spellSeq} from './ui.js';import {seq,fx,pick,stop,pause} from './audio.js';import {SAY,RULES} from './say.js';import {mark,S} from './store.js';
 export const sayU=u=>/^[aăâeêioôơuưy]/.test(u)?sayV(u):say1(u);
 export const known=n=>L.filter(l=>l.n<=n);
 export const units=n=>known(n).flatMap(l=>l.u||[]);
@@ -63,7 +63,7 @@ export async function listenPic(l){const u=l.u[0];const els=l.w.map(([w])=>{cons
   await new Promise(r=>{const seen=new Set();els.forEach((b,i)=>b.onclick=async()=>{seen.add(i);b.classList.add('good');await seq([l.w[i][0]]);if(seen.size===els.length&&!b.fin){b.fin=1;await praise();r()}});miu(SAY.nghe)})}
 // ===== Trò chơi hoá =====
 const prop=(k,cl='')=>img('x-'+k,'prop '+cl);
-const wait=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
+const wait=pause;
 // Ấp trứng: gõ 3 lần, trứng nở ra chữ mới
 export const egg=u=>new Promise(r=>{let k=0;const b=h('button.egg',{},prop('trung'));b.onclick=async()=>{if(k>=3)return;k++;fx('pop');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');b.style.setProperty('--k',k);if(k===3){fx('star');b.replaceChildren(prop('trungvo'),h('span.born',{},u));kit('jump');await seq([sayU(u)]);await wait(500);r()}};
   frame(null,b,h('div.hint',{},'Gõ 3 lần vào quả trứng'));miu(SAY.egg)});
