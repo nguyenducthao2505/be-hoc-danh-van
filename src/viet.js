@@ -28,7 +28,7 @@ export function build(i,v,t){
 }
 const SI={b:'bờ',c:'cờ',k:'ca',ch:'chờ',d:'dờ','đ':'đờ',g:'gờ',gh:'gờ',gi:'di',h:'hờ',kh:'khờ',l:'lờ',m:'mờ',n:'nờ',nh:'nhờ',ng:'ngờ',ngh:'ngờ',p:'pờ',ph:'phờ',qu:'quờ',r:'rờ',s:'sờ',t:'tờ',th:'thờ',tr:'trờ',v:'vờ',x:'xờ'};
 const NUC=['iê','yê','uô','ươ','ia','ua','ưa'];
-const SV={'ă':'á','â':'ớ','iê':'ia','yê':'ia','uô':'ua','ươ':'ưa',y:'i'};
+const SV={'ă':'á','â':'ớ','iê':'ia','yê':'ia','ya':'ia','uô':'ua','ươ':'ưa',y:'i'};
 export const say1=u=>SI[u]||SV[u]||u;
 export const isStop=v=>/(c|ch|p|t)$/.test(v);
 export const sayV=v=>v.length===1?say1(v):(isStop(v)?addTone(v,2):v); // vần khép đọc thanh sắc

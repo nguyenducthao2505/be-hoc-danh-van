@@ -13,10 +13,12 @@ sent:'Bây giờ mình luyện đọc câu nhé. Na nghe Miu đọc trước, r�
 review:'Mình ôn lại các âm và vần đã học nhé. Na chạm vào từng ô để nghe.',story:'Miu kể chuyện cho Na nghe nhé.',quiz:'Na trả lời câu hỏi nhé.',
 read:'Mình cùng luyện đọc nhé. Na chạm vào từng tiếng để nghe.',lab:'Na chọn âm, vần và dấu thanh để ghép thành tiếng nhé.',alpha:'Na chạm vào chữ nào, Miu sẽ đọc chữ đó.',
 egg:'Có quả trứng lạ kìa! Na gõ vào trứng xem chữ gì nở ra nhé.',train:'Tàu ghép tiếng sắp chạy! Na xếp lần lượt âm, vần và dấu thanh lên toa tàu nhé.',gift:'Na mở từng hộp quà rồi đánh vần cùng Miu nhé.',pots:'Trò đập niêu! Na nghe rồi đập đúng niêu nhé.',tug:'Miu thi kéo co với chuột nhắt! Na đọc từ, chọn đúng tranh để giúp Miu nhé.',tugwin:'Hoan hô! Phe mình thắng rồi!',river:'Na giúp Miu nhảy qua sông nhé. Chạm các hòn đá theo đúng thứ tự trong câu.',chest:'Tới kho báu rồi! Na mở rương xem có gì nào!',
- net:'Na tập tô các nét cơ bản nhé.',tones:'Tiếng Việt có sáu thanh. Na nghe nhé.',sticker:'Na được thêm một hình dán mới!',closet:'Na chọn đồ đẹp cho Miu nào!',need:'Na học thêm để có đủ sao nhé.',buy:'Oa, đẹp quá! Miu cảm ơn Na!',nolab:'Tiếng này không có trong tiếng Việt. Na thử ghép tiếng khác nhé.',weak:'Mình ôn lại những âm và vần Na còn hay nhầm nhé.',
+ net:'Na tập tô các nét cơ bản nhé.',nucl:'Đây là các nguyên âm đôi. Hai chữ đi liền nhau, đọc thành một âm.',vans:'Đây là các vần. Na chạm vào vần nào, Miu sẽ đánh vần cho Na nghe.',
+tones:'Tiếng Việt có sáu thanh. Na nghe nhé.',sticker:'Na được thêm một hình dán mới!',closet:'Na chọn đồ đẹp cho Miu nào!',need:'Na học thêm để có đủ sao nhé.',buy:'Oa, đẹp quá! Miu cảm ơn Na!',nolab:'Tiếng này không có trong tiếng Việt. Na thử ghép tiếng khác nhé.',weak:'Mình ôn lại những âm và vần Na còn hay nhầm nhé.',
 tap:['Hì hì, buồn cười quá!','Meo meo! Na học cùng Miu nhé!','Miu thích nghe Na đọc bài lắm!'],
 };
 export const RULES=['Đứng trước e, ê, i thì viết là ca.','Đứng trước e, ê, i thì viết là gờ kép.','Đứng trước e, ê, i thì viết là ngờ kép.'];
 export const NET=['nét ngang','nét sổ','nét xiên trái','nét xiên phải','nét móc xuôi','nét móc ngược','nét móc hai đầu','nét cong hở phải','nét cong hở trái','nét cong kín','nét khuyết trên','nét khuyết dưới'];
 export const LETTERS=['a','ă','â','b','c','d','đ','e','ê','g','h','i','k','l','m','n','o','ô','ơ','p','q','r','s','t','u','ư','v','x','y'];
+export const NUCL=['ia','iê','yê','ya','ua','uô','ưa','ươ'];
 export const DIG=['ch','gh','gi','kh','ng','ngh','nh','ph','qu','th','tr'];
