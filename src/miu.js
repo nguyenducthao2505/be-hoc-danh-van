@@ -27,7 +27,7 @@ export class Kitten{
  }
  tex(n){if(!this.tx[n]){const t=this.tx[n]=new T.TextureLoader().load(`img/miu/${n}.webp`,()=>t.ok=1);t.colorSpace=T.NoColorSpace;t.premultiplyAlpha=true;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4}return this.tx[n]}
  dressUp(l){this.set=DIR[(l||[]).find(k=>DIR[k])]||'m';['mo','a','o','nham'].forEach(k=>this.tex(this.set+'-'+k));if(this.set==='m')['e','u','ho','lo','vay','nhay','chi','nghi'].forEach(k=>this.tex('m-'+k));this.cur=null}
- size(w,h){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.position.z=Math.max(2.95,2.15/(w/h))/2/Math.tan(12*Math.PI/180)+.3;this.cam.position.y=.08;this.cam.updateProjectionMatrix()}
+ size(w,h){this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.position.z=Math.max(2.85,1.78/(w/h))/2/Math.tan(12*Math.PI/180)+.3;this.cam.position.y=.08;this.cam.updateProjectionMatrix()}
  play(a,d){const D={wave:2,jump:1.5,dance:2.8,think:2,no:1.1,point:1.8,clap:1.5};this.act={a,t:0,d:d||D[a]||1.5}}
  viseme(s){const c=(s||'').normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g,'').normalize('NFC').toLowerCase();const v=c.match(/[aăâeêioôơuưy]+/)?.[0]||'';const n=v.length>1&&/^[ouiyư]/.test(v)&&!/^(oi|ui|ưi|iu|ưu)$/.test(v)?v[1]:v[0];this.v={a:'a','ă':'a','â':'ho',e:'e','ê':'e',i:'e',y:'e',o:'o','ô':'o','ơ':'ho',u:'u','ư':'e'}[n]||'ho'}
  has(k){const t=this.tex(this.set+'-'+k);return t}
