@@ -1,6 +1,6 @@
 import {ALIAS} from './data.js';import {key,spell,parse} from './viet.js';import {A,seq,stop,fx,pick} from './audio.js';import {SAY} from './say.js';
 export const $=(s,e=document)=>e.querySelector(s);
-export function h(t,a={},...c){const [tag,...cl]=t.split('.');const e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');for(const k in a){if(k.startsWith('on'))e[k]=a[k];else if(k==='html')e.innerHTML=a[k];else if(k==='style')e.style.cssText=a[k];else if(a[k]!=null)e.setAttribute(k,a[k])}c.flat().forEach(x=>x!=null&&x!==false&&e.append(x));return e}
+export function h(t,a={},...c){const [tag,...cl]=t.split('.');const e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');for(const k in a){if(k.startsWith('on'))e[k]=a[k];else if(k==='html')e.innerHTML=a[k];else if(k==='style')e.style.cssText=a[k]||'';else if(a[k]!=null)e.setAttribute(k,a[k])}c.flat().forEach(x=>x!=null&&x!==false&&e.append(x));return e}
 export const img=(w,cl='')=>{const k=w.startsWith('ic-')?w:key(ALIAS[w]||w);const i=h('img',{src:`img/w/${k}.webp`,class:cl,draggable:'false',alt:''});i.onerror=()=>{const s=h('span.noimg',{},w);window.NOIMG?.add(k);i.replaceWith(s)};return i};
 export const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 export const uniq=a=>[...new Set(a)];
@@ -12,7 +12,7 @@ export const bg=n=>{$('#bg').style.backgroundImage=`url(img/bg/bg-${n}.webp)`};
 export const bubble=t=>{const b=$('#bubble');b.textContent=t||'';b.classList.toggle('on',!!t)};
 export const kit=(a,d)=>A.kit?.play(a,d);
 // Miu nói: hiện lời + đọc
-export async function miu(...l){const first=l.find(x=>typeof x==='string');if(first)bubble(l.filter(x=>typeof x==='string').join(' '));return seq(l)}
+export async function miu(...l){const first=l.find(x=>typeof x==='string');if(first&&(first.length>9||l.length===1))bubble(first);return seq(l)}
 export const praise=()=>{fx('ok');kit(pick(['jump','clap','dance']));const s=pick(SAY.good);bubble(s);return seq([s])};
 export const oops=()=>{fx('no');kit('no');const s=pick(SAY.bad);bubble(s);return seq([s])};
 export function confetti(n=70){const b=h('div.conf');for(let i=0;i<n;i++)b.append(h('b',{style:`left:${Math.random()*100}%;background:${pick(['#e8433a','#ffb62e','#3fae5a','#ff8fb3','#3f7bd6'])};animation-delay:${Math.random()*.7}s;animation-duration:${1.8+Math.random()*1.6}s;transform:rotate(${Math.random()*360}deg)`}));document.body.append(b);setTimeout(()=>b.remove(),4200)}
