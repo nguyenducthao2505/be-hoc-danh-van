@@ -20,10 +20,10 @@ tap:['Hì hì, buồn cười quá!','Meo meo! Na học cùng Miu nhé!','Miu th
 export const RULES=['Đứng trước e, ê, i thì viết là ca.','Đứng trước e, ê, i thì viết là gờ kép.','Đứng trước e, ê, i thì viết là ngờ kép.'];
 export const NET=['nét ngang','nét sổ','nét xiên trái','nét xiên phải','nét móc xuôi','nét móc ngược','nét móc hai đầu','nét cong hở phải','nét cong hở trái','nét cong kín','nét khuyết trên','nét khuyết dưới'];
 export const LETTERS=['a','ă','â','b','c','d','đ','e','ê','g','h','i','k','l','m','n','o','ô','ơ','p','q','r','s','t','u','ư','v','x','y'];
-export const NUCL=['ia','iê','yê','ya','ua','uô','ưa','ươ'];
+export const NUCL=['ia','ua','ưa'];
 // nguyên âm ghép và vần xếp theo số chữ cái
-export const NA2=['ai','ao','ay','âu','ây','au','eo','êu','iu','oi','ôi','ơi','ui','ưi','ưu','oa','oă','oe','uâ','uê','uơ','uy'];
-export const NA3=['iêu','yêu','uôi','ươi','ươu','oai','oay','oao','oeo','uây','uya','uyê','uyu'];
+export const NA2=['ai','ao','ay','âu','ây','au','eo','êu','iu','oi','ôi','ơi','ui','ưi','ưu','oa','oe','uê','uơ','uy'];
+export const NA3=['iêu','yêu','uôi','ươi','ươu','oai','oay','oao','oeo','uây','uya','uyu'];
 export const NA4=['iêng','yêng','uông','ương','uyên','uyêt','oang','oăng','oanh','oach','uâng','uênh','uêch','uynh','uych'];
 export const V2=['an','ăn','ân','on','ôn','ơn','en','ên','in','un','am','ăm','âm','om','ôm','ơm','em','êm','im','um','ac','ăc','âc','oc','ôc','uc','ưc','ec','at','ăt','ât','ot','ôt','ơt','et','êt','it','ut','ưt','ap','ăp','âp','op','ôp','ơp','ep','êp','ip','up'];
 export const V3=['ang','ăng','âng','ong','ông','ung','ưng','eng','anh','ênh','inh','ach','êch','ich','iên','iêm','iêc','iêt','iêp','yên','yêm','yêt','uôn','uôm','uôc','uôt','ươn','ươm','ươc','ươt','ươp','oan','oăn','oat','oăt','oac','oăc','oam','oăm','oap','oen','oet','uân','uât','uyn','uyt'];
