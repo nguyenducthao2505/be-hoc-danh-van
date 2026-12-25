@@ -1,0 +1,2 @@
+{"name":"be-hoc-danh-van","version":"1.0.0","private":true,"type":"module","scripts":{"build":"sh tools/build.sh"},
+"dependencies":{"@capacitor/android":"^8.0.0","@capacitor/cli":"^8.0.0","@capacitor/core":"^8.0.0"},"devDependencies":{"esbuild":"^0.25.0","three":"0.180.0"}}

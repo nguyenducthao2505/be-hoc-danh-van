@@ -1,0 +1,24 @@
+name: Thu giọng thuyết minh
+on:
+  push:
+    branches: [main]
+    paths: [voice/phrases.json, tools/make_voice.py, .github/workflows/voice.yml]
+  workflow_dispatch:
+permissions: {contents: write, actions: write}
+concurrency: {group: voice}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install edge-tts && (which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
+      - run: python tools/make_voice.py
+      - name: Lưu
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A web/vo; git diff --cached --quiet && exit 0
+          git commit -qm "Cập nhật gói giọng đọc (tự động)"; git pull -q --rebase origin main; git push -q
+          if [ -f web/img/w/meof.webp ]; then gh workflow run build-apk.yml --ref main; fi
