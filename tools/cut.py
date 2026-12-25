@@ -24,7 +24,7 @@ def bbox(e): ys,xs=np.where(e[...,3]>30);return xs.min(),ys.min(),xs.max()+1,ys.
 os.makedirs('web/img/w',exist_ok=True);os.makedirs('web/img/s',exist_ok=True);os.makedirs('web/img/bg',exist_ok=True);os.makedirs('web/img/miu',exist_ok=True)
 for f in sorted(glob.glob('art/sheet-*.webp')):
     id=re.search(r'sheet-(\w+)\.',f)[1];im=Image.open(f).convert('RGB')
-    if id[0]=='w':
+    if id[0] in 'wg':
         ks=K[id];d=star(alpha(im))
         for k,e in zip(ks,cells(d,3,len(ks))):
             if not k: continue

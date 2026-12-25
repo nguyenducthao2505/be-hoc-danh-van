@@ -1,7 +1,7 @@
 import {ALIAS} from './data.js';import {key,spell,parse} from './viet.js';import {A,seq,stop,fx,pick} from './audio.js';import {SAY} from './say.js';
 export const $=(s,e=document)=>e.querySelector(s);
 export function h(t,a={},...c){const [tag,...cl]=t.split('.');const e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');for(const k in a){if(k.startsWith('on'))e[k]=a[k];else if(k==='html')e.innerHTML=a[k];else if(k==='style')e.style.cssText=a[k]||'';else if(a[k]!=null)e.setAttribute(k,a[k])}c.flat().forEach(x=>x!=null&&x!==false&&e.append(x));return e}
-export const img=(w,cl='')=>{const k=w.startsWith('ic-')?w:key(ALIAS[w]||w);const i=h('img',{src:`img/w/${k}.webp`,class:cl,draggable:'false',alt:''});i.onerror=()=>{const s=h('span.noimg',{},w);window.NOIMG?.add(k);i.replaceWith(s)};return i};
+export const img=(w,cl='')=>{const k=/^(ic|x)-/.test(w)?w:key(ALIAS[w]||w);const i=h('img',{src:`img/w/${k}.webp`,class:cl,draggable:'false',alt:''});i.onerror=()=>{const s=h('span.noimg',{},w);window.NOIMG?.add(k);i.replaceWith(s)};return i};
 export const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 export const uniq=a=>[...new Set(a)];
 export const btn=(cl,label,on,ic)=>h('button.'+cl,{onclick:e=>{fx('tap');on(e)}},ic?h('i',{},ic):null,label?h('span',{},label):null);

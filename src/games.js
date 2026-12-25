@@ -1,5 +1,5 @@
 import {L,ALIAS} from './data.js';import {parse,build,addTone,syl as sylOf,say1,sayV,TONES,isStop} from './viet.js';
-import {h,img,shuf,uniq,btn,show,miu,praise,oops,kit,word,syl,onLeave,bubble,spellSeq} from './ui.js';import {seq,fx,pick,stop} from './audio.js';import {SAY,RULES} from './say.js';import {mark} from './store.js';
+import {h,img,shuf,uniq,btn,show,miu,praise,oops,kit,word,syl,onLeave,bubble,spellSeq} from './ui.js';import {seq,fx,pick,stop} from './audio.js';import {SAY,RULES} from './say.js';import {mark,S} from './store.js';
 export const sayU=u=>/^[aăâeêioôơuưy]/.test(u)?sayV(u):say1(u);
 export const known=n=>L.filter(l=>l.n<=n);
 export const units=n=>known(n).flatMap(l=>l.u||[]);
@@ -25,7 +25,7 @@ export function catchU(us,pool,fish){return new Promise(async res=>{
 // vòng hỏi chung
 async function rounds(items,fn){for(let i=0;i<items.length;i++){dots(items.length,i);await fn(items[i],i)}dots(items.length,items.length)}
 const alt=(w,pool,n)=>{const a=ALIAS[w]||w;return shuf(pool.filter(x=>x!==w&&(ALIAS[x]||x)!==a&&x!==ALIAS[w])).slice(0,n)};
-const choose=(els,good,after)=>new Promise(r=>{let lock=false,miss=0;els.forEach(e=>e.onclick=async()=>{if(lock)return;if(e===good){lock=true;e.classList.add('good');await after?.(miss);await praise();r(miss)}else{lock=true;miss++;e.classList.add('wrong');await oops();lock=false}})});
+const choose=(els,good,after)=>new Promise(r=>{let lock=false,miss=0;good.ok=1;els.forEach(e=>e.onclick=async()=>{if(lock)return;if(e===good){lock=true;e.classList.add('good');await after?.(miss);await praise();r(miss)}else{lock=true;miss++;e.classList.add('wrong');await oops();lock=false}})});
 export async function pickPic(ws,pool){await go(ws,async(w,i)=>{const o=shuf([w,...alt(w,pool,2)]);const els=o.map(x=>h('button.card',{},img(x)));frame(null,h('button.bigword',{onclick:()=>seq([w])},word(w)),h('div.row',{},...els));dotsX();if(!i)miu(SAY.pic);else bubble(SAY.pic);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
 export async function pickWord(ws,pool){await go(ws,async(w,i)=>{const o=shuf([w,...alt(w,pool,2)]);const els=o.map(x=>h('button.wcard',{},word(x)));frame(null,h('div.card.solo',{onclick:()=>seq([w])},img(w)),h('div.row',{},...els));dotsX();miu(...(i?[]:[SAY.word]));if(i)bubble(SAY.word);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
 export async function hear(sy,pool){await go(sy,async(w,i)=>{const o=shuf([w,...shuf(pool.filter(x=>x!==w)).slice(0,3)]);const els=o.map(x=>h('button.wcard',{},syl(x)));frame(null,h('button.ear',{onclick:()=>seq([w])},'🔊'),h('div.row.wrap',{},...els));dotsX();miu(...(i?[]:[SAY.hear]),w).then(()=>{});if(i)bubble(SAY.hear);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
@@ -61,3 +61,26 @@ export async function ruleG(){const R=[['cá','c','k',0],['kì đà','k','c',0],
 // nghe tìm tranh có âm (bài 1)
 export async function listenPic(l){const u=l.u[0];const els=l.w.map(([w])=>{const b=h('button.card.cap',{},img(w),h('div.capt',{},word(w)));return b});frame(h('button.ask',{onclick:()=>seq([sayU(u)])},h('i',{},'🔊'),h('span.cv',{},u)),h('div.row',{},...els));
   await new Promise(r=>{const seen=new Set();els.forEach((b,i)=>b.onclick=async()=>{seen.add(i);b.classList.add('good');await seq([l.w[i][0]]);if(seen.size===els.length&&!b.fin){b.fin=1;await praise();r()}});miu(SAY.nghe)})}
+// ===== Trò chơi hoá =====
+const prop=(k,cl='')=>img('x-'+k,'prop '+cl);
+const wait=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
+// Ấp trứng: gõ 3 lần, trứng nở ra chữ mới
+export const egg=u=>new Promise(r=>{let k=0;const b=h('button.egg',{},prop('trung'));b.onclick=async()=>{if(k>=3)return;k++;fx('pop');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');b.style.setProperty('--k',k);if(k===3){fx('star');b.replaceChildren(prop('trungvo'),h('span.born',{},u));kit('jump');await seq([sayU(u)]);await wait(500);r()}};
+  frame(null,b,h('div.hint',{},'Gõ 3 lần vào quả trứng'));miu(SAY.egg)});
+// Đập niêu: nghe tiếng, đập đúng niêu
+export async function pots(sy,pool){sy=uniq(sy).slice(0,5);await go(sy,async(w,i)=>{const o=shuf([w,...shuf(uniq(pool).filter(x=>x!==w)).slice(0,3)]);const els=o.map((x,j)=>h('button.pot',{style:`--d:${j*.35}s`},prop('nieu'),h('span',{},syl(x))));
+  frame(null,h('div.beam',{},...els),h('button.ear.sm',{onclick:()=>seq([w])},'🔊'));dotsX();miu(...(i?[]:[SAY.pots]),w);if(i)bubble(SAY.pots);
+  await new Promise(r=>{let lock=false,miss=0;els[o.indexOf(w)].ok=1;els.forEach((e,j)=>e.onclick=async()=>{if(lock)return;if(o[j]===w){lock=true;fx('pop');e.classList.add('brk');e.replaceChildren(prop('nieuvo'),h('span',{},syl(w)));mk(w,!miss);await seq([w]);await praise();r()}else{miss++;fx('no');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);seq([o[j],250,w])}})})})}
+// Kéo co với chuột: chọn đúng tranh thì phe Miu thắng dần
+export async function tug(ws,pool){let pos=0;const q=shuf(uniq(ws));let i=0;const face=()=>h('img.tm1',{src:`img/miu/${({hocsinh:'c2',aodai:'c1',tuthan:'c3',tien:'c4'})[S.wear[0]]||'m'}-a.webp`});const team=h('div.rope',{},face(),h('i.rp'),h('i.flag',{},'🚩'),prop('chuot','tm2'));const box=h('div.row');const wd=h('button.bigword.sm');frame(null,h('div.arena',{},h('b.mid0'),team),wd,box);miu(SAY.tug);
+  const set=()=>team.style.setProperty('--p',-pos);set();
+  let rd=0;while(pos<4&&rd++<8&&team.isConnected){const w=q[i++%q.length];wd.replaceChildren(word(w));wd.onclick=()=>seq([w]);await new Promise(r=>{const o=shuf([w,...alt(w,pool,2)]);const els=o.map(x=>h('button.card.sm',{},img(x)));box.replaceChildren(...els);els[o.indexOf(w)].ok=1;els.forEach((e,j)=>e.onclick=async()=>{if(e.d)return;els.forEach(x=>x.d=1);if(o[j]===w){pos++;e.classList.add('good');fx('ok');kit('clap');mk(w,1)}else{q.push(w);team.classList.add('shake');setTimeout(()=>team.classList.remove('shake'),400);e.classList.add('wrong');els[o.indexOf(w)].classList.add('good');fx('no');mk(w,0)}set();await seq([w]);await wait(350);r()})})}
+  fx('star');await seq([SAY.tugwin]);await praise()}
+// Qua sông: nhảy đá theo đúng thứ tự tiếng trong câu
+export async function river(s){const ws=s.replace(/[.,!?:]/g,'').split(/\s+/);const n=ws.length;await new Promise(r=>{let k=0;const R=h('div.river');const mi=h('img.hop',{src:`img/miu/${({hocsinh:'c2',aodai:'c1',tuthan:'c3',tien:'c4'})[S.wear[0]]||'m'}-a.webp`});
+  const order=shuf(ws.map((_,j)=>j));const cols=Math.ceil(n/2);const pt=j=>{const q=order.indexOf(j),c=q%cols,row=q/cols|0;return [16+(c+.5+(row?.22:-.12))*(76/cols),row?74:40]};
+  const go1=(x,y)=>{mi.style.left=x+'%';mi.style.top=y+'%';mi.classList.remove('jmp');void mi.offsetWidth;mi.classList.add('jmp')};
+  const st=ws.map((w,j)=>{const [x,y]=pt(j);const b=h('button.stone',{style:`left:${x}%;top:${y}%;--w:${Math.min(17,82/cols)}`},prop('da'),h('span',{},w));b.onclick=async()=>{if(b.u)return;if(w===ws[k]){b.u=1;b.classList.add('ok');fx('pop');go1(x,y-9);k++;if(k===n){await seq([w.toLowerCase(),250]);go1(97,40);await seq([s]);await praise();r()}else seq([w.toLowerCase()])}else{fx('no');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);seq([ws[k].toLowerCase()])}};return b});
+  R.append(...st,mi);mi.style.left='5%';mi.style.top='56%';frame(null,h('button.ask.st',{onclick:()=>seq([s])},h('i',{},'🔊'),h('span',{},s)),R);miu(SAY.river,s)})}
+// Rương báu cuối bài
+export const chest=(open)=>new Promise(r=>{const b=h('button.chest',{},prop('ruong'));let d=0;b.onclick=async()=>{if(d)return;d=1;fx('star');b.replaceChildren(prop('ruongmo'));b.classList.add('op');open?.();await wait(1300);r()};frame(null,b,h('div.hint',{},'Chạm để mở rương'));kit('jump');miu(SAY.chest)});
