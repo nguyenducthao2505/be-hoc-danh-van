@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install edge-tts && (which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
+      - run: pip install gTTS && (which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
       - run: python tools/make_voice.py
       - name: Lưu
         env: {GH_TOKEN: '${{ github.token }}'}
