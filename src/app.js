@@ -1,7 +1,7 @@
 import {L,CH,STORY,READ,ALIAS} from './data.js';import {parse,build,spell,spellV,syl as sylOf,key,TONES,addTone,sayV,say1} from './viet.js';
 import {A,initTimes,unlock,seq,stop,fx,pick,play,recStart,recStop,playUrl} from './audio.js';import {SAY,NET,LETTERS,DIG,NUCL,NA2,NA3,NA4,V2,V3} from './say.js';
 import {S,save,add,weak,tick,reset,nextN} from './store.js';import {h,$,img,shuf,uniq,btn,show,bg,bubble,kit,miu,praise,oops,confetti,syl,word,chain,spellSeq,sentence,onLeave} from './ui.js';
-import {sents} from './more.js';import * as G from './games.js';import {trace,NETS} from './write.js';import {Kitten,OUT} from './miu.js';import {LI,LV,LV2,LV3,LV4,valid} from './lab.js';
+import {sents} from './more.js';import {TALES} from './tales.js';import * as G from './games.js';import {trace,NETS} from './write.js';import {Kitten,OUT} from './miu.js';import {LI,LV,LV2,LV3,LV4,valid} from './lab.js';
 const sayU=G.sayU;let run=0;const nav=()=>{A.nav++;return ++run};const byN=n=>L.find(l=>l.n===n);
 const setTop=(title,back)=>{document.body.classList.remove('ls');$('#prog').replaceChildren();$('#title').textContent=title||'';$('#back').style.visibility=back?'visible':'hidden';$('#back').onclick=()=>{fx('tap');nav();back?.()};$('#stars b').textContent=S.stars-S.spent};
 const star=n=>{add(n);$('#stars b').textContent=S.stars-S.spent;$('#stars').classList.remove('bump');void $('#stars').offsetWidth;$('#stars').classList.add('bump')};
@@ -68,7 +68,7 @@ function recBox(ref){let on=false,url=null;const p=btn('mid2.hide','Nghe giọng
 function sent(s){const p=sentence(s,{big:1});const el=h('div.game',{},p,h('div.row',{},btn('mid2','Nghe Miu đọc',()=>{stop();seq([[s,{on:p.hl}]])},'🔊'),btn('mid2','Đọc chậm',()=>{stop();seq(slow(s,p),260)},'🐢'),...recBox(()=>s)));show(el);return waitNext(el,async()=>{const a=await miu(SAY.sent);bubble(SAY.sent);if(a!==false)await seq([200,[s,{on:p.hl}]])})}
 const slow=(s,p)=>s.split(/\s+/).flatMap((w,i,a)=>[()=>p.hl(i),w.replace(/[^\p{L}]/gu,'').toLowerCase(),...(i===a.length-1?[()=>p.hl(-1)]:[])]);
 // ---------- Truyện, bài đọc
-const scene=k=>{const i=h('img.scene',{src:`img/s/${k}.webp`,draggable:'false',alt:''});i.onerror=()=>{i.style.visibility='hidden';window.NOIMG?.add('s/'+k)};return i};
+const scene=k=>{const i=h('img.scene',{src:`img/s/${k}.webp`,loading:'lazy',draggable:'false',alt:''});i.onerror=()=>{i.style.visibility='hidden';window.NOIMG?.add('s/'+k)};return i};
 const ask1=(head,o,good,intro)=>new Promise(r=>{const els=shuf(o).map(x=>h('button.wcard.ans'+(x.length<9?'.sh':''),{},x));show(h('div.game',{},head,h('div.col',{},...els)));miu(...intro);els.forEach(e=>{if(e.textContent===good)e.ok=1;e.onclick=async()=>{if(e.d)return;e.d=1;const x=e.textContent;const hit=x===good;if(hit)els.forEach(y=>y.d=1);await seq([x]);if(hit){e.classList.add('good');await praise();star(2);r()}else{e.classList.add('wrong');await oops()}}})});
 async function quiz(t){const cl=x=>x.replace(/[^\p{L}]/gu,'').toLowerCase();const Q=[()=>ask1(h('button.qs',{onclick:()=>seq([t.q[0]])},'🔊 '+t.q[0]),t.q.slice(1),t.q[1],[SAY.quiz,t.q[0]])];
   const bank=uniq(t.p.flatMap(p=>p.split(/\s+/).map(cl)).filter(x=>x.length>1));
@@ -80,7 +80,9 @@ async function story(t){const ps=t.p.map(s=>sentence(s));const tx=h('div.stx',{}
 async function readText(t){const ps=t.p.map(s=>sentence(s));const el=h('div.story',{},h('div.sl',{},scene(t.k)),h('div.sr',{},h('div.stx',{},h('h3',{},t.t),...ps)));show(el);
   await new Promise(r=>{$('.sr').append(h('div.row.wrap',{},btn('mid2','Miu đọc mẫu',async()=>{stop();for(let i=0;i<ps.length;i++){ps[i].scrollIntoView({block:'nearest'});if(!await seq([[t.p[i],{on:ps[i].hl}],350]))return}},'🔊'),...recBox(()=>t.p[0]),nextB(r)));miu(SAY.read)});await quiz(t);S.read[t.k]=1;save()}
 const lib=(title,arr,open,b)=>{nav();bg(b);setTop(title,home);bubble('');show(h('div.lib',{},...arr.map(t=>h('button.bk0',{onclick:()=>{fx('tap');open(t)}},scene(t.k),h('b',{},t.t),t.c?h('small',{},t.c):null,S.read[t.k]?h('i.rd',{},'★'):null))))};
-function stories(){lib('Nghe truyện',STORY,async t=>{const my=nav();setTop(t.t,stories);await story(t);if(my===run){S.read[t.k]=1;save();confetti();stories()}},'dem')}
+const CAT={'Ngụ ngôn':['tho-rua','qua-nuoc','su-tu-chuot','kien-ve'],'Cổ tích thế giới':['nhu-cu-cai','de-con'],'Truyền thuyết':['ho-guom','banh-chung','thanh-giong','son-tinh']};
+const ALLT=[...STORY.map(t=>Object.assign(t,{c:Object.keys(CAT).find(c=>CAT[c].includes(t.k))||'Cổ tích Việt Nam'})),...TALES];let stTab='Tất cả';
+function stories(){const TB=['Tất cả','Cổ tích Việt Nam','Truyền thuyết','Ngụ ngôn','Cổ tích thế giới','Chưa nghe'];const L0=ALLT.filter(t=>stTab==='Tất cả'||(stTab==='Chưa nghe'?!S.read[t.k]:t.c===stTab));lib('Nghe truyện ('+ALLT.length+')',L0,async t=>{const my=nav();setTop(t.t,stories);await story(t);if(my===run){S.read[t.k]=1;save();confetti();stories()}},'dem');$('.lib').before(h('div.tabs.stt',{},...TB.map(x=>h('button.tab'+(x===stTab?'.on':''),{onclick:()=>{fx('tap');stTab=x;stories()}},x))))}
 function reads(){lib('Luyện đọc',READ,async t=>{const my=nav();setTop(t.t,reads);await readText(t);if(my===run){star(5);confetti();reads()}},'laudai')}
 // ---------- Bảng chữ, nét, dấu
 let abTab=0;

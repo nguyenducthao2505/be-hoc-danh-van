@@ -24,7 +24,7 @@ export const NUCL=['ia','ua','ưa'];
 // nguyên âm ghép và vần xếp theo số chữ cái
 export const NA2=['ai','ao','ay','âu','ây','au','eo','êu','iu','oi','ôi','ơi','ui','ưi','ưu','oa','oe','uê','uơ','uy'];
 export const NA3=['iêu','yêu','uôi','ươi','ươu','oai','oay','oao','oeo','uây','uya','uyu'];
-export const NA4=['iêng','yêng','uông','ương','uyên','uyêt','oang','oăng','oanh','oach','uâng','uênh','uêch','uynh','uych'];
+export const NA4=['iêng','uông','ương','uyên','uyêt','oang','oăng','oanh','oach','uâng','uênh','uêch','uynh','uych'];
 export const V2=['an','ăn','ân','on','ôn','ơn','en','ên','in','un','am','ăm','âm','om','ôm','ơm','em','êm','im','um','ac','ăc','âc','oc','ôc','uc','ưc','ec','at','ăt','ât','ot','ôt','ơt','et','êt','it','ut','ưt','ap','ăp','âp','op','ôp','ơp','ep','êp','ip','up'];
 export const V3=['ang','ăng','âng','ong','ông','ung','ưng','eng','anh','ênh','inh','ach','êch','ich','iên','iêm','iêc','iêt','iêp','yên','yêm','yêt','uôn','uôm','uôc','uôt','ươn','ươm','ươc','ươt','ươp','oan','oăn','oat','oăt','oac','oăc','oam','oăm','oap','oen','oet','uân','uât','uyn','uyt'];
 export const DIG=['ch','gh','gi','kh','ng','ngh','nh','ph','qu','th','tr'];

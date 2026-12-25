@@ -21,7 +21,7 @@ for f in os.listdir(OUT):
     if f[:-4] not in want: os.remove(f'{OUT}/{f}')
 K,N=(int(v) for v in os.environ.get('PHAN','0/1').split('/'))
 todo=[x for i,x in enumerate(allp) if i%N==K and not os.path.exists(f'{OUT}/{fnv(x)}.mp3')]; print('cần thu',len(todo),'/',len(want),flush=True)
-todo=[x for x in todo if x not in('i','y')]  # Google đọc thành 'i ngắn', 'y dài' -> dùng tools/am_i.py
+todo=[x for x in todo if x not in('i','y','ưu','cứu','lưu','hưu','hữu','sưu','bưu','ngưu','khướu')]  # Google đọc thành 'i ngắn', 'y dài' ; 'ưu' thành 'iu' -> dùng tools/am_i.py, tools/am_uu.py
 ok=bad=streak=0
 for x in todo:
     if time.time()-t0>LIMIT: print('hết giờ lượt này'); break
