@@ -19,7 +19,8 @@ P=json.load(open('voice/phrases.json',encoding='utf-8')); os.makedirs(OUT,exist_
 allp=P['s']+P['w']; want={fnv(x) for x in allp}
 for f in os.listdir(OUT):
     if f[:-4] not in want: os.remove(f'{OUT}/{f}')
-todo=[x for x in allp if not os.path.exists(f'{OUT}/{fnv(x)}.mp3')]; print('cần thu',len(todo),'/',len(want),flush=True)
+K,N=(int(v) for v in os.environ.get('PHAN','0/1').split('/'))
+todo=[x for i,x in enumerate(allp) if i%N==K and not os.path.exists(f'{OUT}/{fnv(x)}.mp3')]; print('cần thu',len(todo),'/',len(want),flush=True)
 ok=bad=streak=0
 for x in todo:
     if time.time()-t0>LIMIT: print('hết giờ lượt này'); break
@@ -29,5 +30,5 @@ for x in todo:
         if streak>=6: print('Google tạm từ chối, dừng để thu tiếp lượt sau'); break
         time.sleep(8*streak)
     if ok and ok%500==0: print(ok,round(time.time()-t0),'giây',flush=True)
-left=len([x for x in allp if not os.path.exists(f'{OUT}/{fnv(x)}.mp3')]); json.dump({'thieu':left},open(f'{OUT}/times.json','w'))
+left=len([x for i,x in enumerate(allp) if i%N==K and not os.path.exists(f'{OUT}/{fnv(x)}.mp3')])
 print('xong',ok,'lỗi',bad,'còn thiếu',left)

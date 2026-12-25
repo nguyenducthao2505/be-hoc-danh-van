@@ -6,11 +6,16 @@ export const units=n=>known(n).flatMap(l=>l.u||[]);
 export const wordsUpTo=n=>uniq(known(n).filter(l=>!l.pre||n<3).flatMap(l=>l.w.map(x=>x[0])));
 const has=(w,u)=>sylOf(w).some(s=>{const p=parse(s);return p.i===u||p.v===u||(u.length===1&&/[aăâeêioôơuưy]/.test(u)&&p.v===u)});
 export const hasU=has;
+// bốc câu hỏi ngẫu nhiên: ưu tiên từ chưa gặp gần đây và âm, vần bé hay nhầm
+export function draw(pool,n){const seen=S.seen||(S.seen=[]);const wk=u=>(S.bad[u]||0)/((S.ok[u]||0)+(S.bad[u]||0)+2);const o=uniq(pool).map(w=>{let b=0;sylOf(w).forEach(s=>{const p=parse(s);b=Math.max(b,wk(p.i),wk(p.v))});return [w,Math.random()*(1+b*1.5)*(seen.includes(w)?.35:1)]}).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);S.seen=[...seen,...o].slice(-70);return o}
+export const sylIn=(ss,us)=>uniq(ss.flatMap(sylOf).map(x=>x.toLowerCase())).filter(s=>{const p=parse(s);return us.includes(p.i)||us.includes(p.v)});
+// đáp án nhiễu: phần lớn gần giống (cùng âm đầu, vần hoặc khác dấu)
+const near=(w,pool,n)=>{const a=sylOf(w).map(parse);return uniq(pool).filter(x=>x!==w).map(x=>{let k=0;sylOf(x).map(parse).forEach(p=>a.forEach(q=>{if(p.v===q.v)k+=1;if(p.i&&p.i===q.i)k+=.7}));return [x,k+Math.random()*1.6]}).sort((p,q)=>q[1]-p[1]).slice(0,n).map(x=>x[0])};
 const frame=(title,...c)=>show(h('div.game',{},h('div.dots'),title?h('div.gt',{},title):null,...c));
 const dots=(n,i)=>{const d=document.querySelector('.dots');d?.replaceChildren(...Array.from({length:n},(_,j)=>h('b'+(j<i?'.on':''))))};
 // 1–2: bóng bay / câu cá theo âm, vần
 export function catchU(us,pool,fish){return new Promise(async res=>{
-  const F=h('div.field'+(fish?'.water':''));let got=0,N=6,T,alive=true,uq=shuf(us),qi=0;const hd=h('button.ask');frame(null,hd,F);dots(N,0);
+  const F=h('div.field'+(fish?'.water':''));let got=0,N=9,T,alive=true,uq=shuf(us),qi=0;const hd=h('button.ask');frame(null,hd,F);dots(N,0);
   const dis=shuf(uniq(pool.filter(x=>!us.includes(x)))).slice(0,7);if(!dis.length)dis.push('o','i');
   const ask=(first)=>{T=uq[qi++%uq.length];hd.replaceChildren(h('i',{},'🔊'),h('span.cv',{},T));hd.onclick=()=>seq([sayU(T)]);miu(...(first?[fish?SAY.fish:SAY.bubble]:[]),sayU(T))};ask(true);
   const ls=[];const lanes=fish?4:5;let ln=0;
@@ -24,11 +29,11 @@ export function catchU(us,pool,fish){return new Promise(async res=>{
     requestAnimationFrame(loop)};requestAnimationFrame(loop);onLeave(()=>{alive=false})})}
 // vòng hỏi chung
 async function rounds(items,fn){for(let i=0;i<items.length;i++){dots(items.length,i);await fn(items[i],i)}dots(items.length,items.length)}
-const alt=(w,pool,n)=>{const a=ALIAS[w]||w;return shuf(pool.filter(x=>x!==w&&(ALIAS[x]||x)!==a&&x!==ALIAS[w])).slice(0,n)};
+const alt=(w,pool,n)=>{const a=ALIAS[w]||w;return near(w,pool.filter(x=>x!==w&&(ALIAS[x]||x)!==a&&x!==ALIAS[w]),n)};
 const choose=(els,good,after)=>new Promise(r=>{let lock=false,miss=0;good.ok=1;els.forEach(e=>e.onclick=async()=>{if(lock)return;if(e===good){lock=true;e.classList.add('good');await after?.(miss);await praise();r(miss)}else{lock=true;miss++;e.classList.add('wrong');await oops();lock=false}})});
 export async function pickPic(ws,pool){await go(ws,async(w,i)=>{const o=shuf([w,...alt(w,pool,2)]);const els=o.map(x=>h('button.card',{},img(x)));frame(null,h('button.bigword',{onclick:()=>seq([w])},word(w)),h('div.row',{},...els));dotsX();if(!i)miu(SAY.pic);else bubble(SAY.pic);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
 export async function pickWord(ws,pool){await go(ws,async(w,i)=>{const o=shuf([w,...alt(w,pool,2)]);const els=o.map(x=>h('button.wcard',{},word(x)));frame(null,h('div.card.solo',{onclick:()=>seq([w])},img(w)),h('div.row',{},...els));dotsX();miu(...(i?[]:[SAY.word]));if(i)bubble(SAY.word);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
-export async function hear(sy,pool){await go(sy,async(w,i)=>{const o=shuf([w,...shuf(pool.filter(x=>x!==w)).slice(0,3)]);const els=o.map(x=>h('button.wcard',{},syl(x)));frame(null,h('button.ear',{onclick:()=>seq([w])},'🔊'),h('div.row.wrap',{},...els));dotsX();miu(...(i?[]:[SAY.hear]),w).then(()=>{});if(i)bubble(SAY.hear);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
+export async function hear(sy,pool){await go(sy,async(w,i)=>{const o=shuf([w,...near(w,pool,3)]);const els=o.map(x=>h('button.wcard',{},syl(x)));frame(null,h('button.ear',{onclick:()=>seq([w])},'🔊'),h('div.row.wrap',{},...els));dotsX();miu(...(i?[]:[SAY.hear]),w).then(()=>{});if(i)bubble(SAY.hear);const m=await choose(els,els[o.indexOf(w)],()=>seq([w]));mk(w,!m)})}
 let D=[0,0];const dotsX=()=>dots(...D);const go=async(items,fn)=>{for(let i=0;i<items.length;i++){D=[items.length,i];await fn(items[i],i)}};
 const mk=(w,ok)=>sylOf(w).forEach(s=>{const p=parse(s);if(p.i)mark(p.i,ok);mark(p.v,ok)});
 // ghép tiếng từ âm – vần – thanh
@@ -47,16 +52,18 @@ export async function toneG(ws,ts){await go(ws,async(w,i)=>{const parts=w.split(
   const t=h('span.tw',{},syl(base));const els=o.map(x=>h('button.tile.t',{},tmark(x),h('small',{},x)));frame(null,h('div.bl',{},h('div.card.mid',{onclick:()=>seq([w])},img(w)),h('div.bigword',{},...parts.flatMap((x,k)=>[k===j?t:syl(x),' ']))),h('div.tiles',{},...els));dotsX();miu(...(i?[]:[SAY.tonegame]),w);if(i)bubble(SAY.tonegame);
   await choose(els,els[o.indexOf(TONES[p.t])],()=>{t.replaceChildren(syl(parts[j]));return seq([...spellSeq(parts[j])])})})}
 // nối từ – tranh
-export async function match(ws){ws=ws.slice(0,4);await new Promise(r=>{let a=null,left=ws.length;const mkb=(w,k)=>{const b=h('button.'+(k?'card':'wcard'),{},k?img(w):word(w));b.w=w;b.k=k;b.onclick=async()=>{if(b.d)return;if(!k)seq([w]);if(!a||a.k===k){a?.classList.remove('sel');a=b;b.classList.add('sel');fx('tap');return}
+export async function match(all){all=uniq(all);for(let z=0;z<all.length;z+=4){const c=all.slice(z,z+4);if(c.length>2||!z)await match1(c,!z)}}
+async function match1(ws,first){await new Promise(r=>{let a=null,left=ws.length;const mkb=(w,k)=>{const b=h('button.'+(k?'card':'wcard'),{},k?img(w):word(w));b.w=w;b.k=k;b.onclick=async()=>{if(b.d)return;if(!k)seq([w]);if(!a||a.k===k){a?.classList.remove('sel');a=b;b.classList.add('sel');fx('tap');return}
       const [x,y]=[a,b];a.classList.remove('sel');a=null;if((ALIAS[x.w]||x.w)===(ALIAS[y.w]||y.w)){x.d=y.d=1;[x,y].forEach(e=>e.classList.add('good','done'));fx('ok');mk(w,1);if(!--left){dots(1,1);await seq([w]);await praise();r()}else seq([w])}else{[x,y].forEach(e=>{e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400)});fx('no');mk(w,0);kit('no')}};return b};
-  frame(null,h('div.row.pics',{},...shuf(ws).map(w=>mkb(w,1))),h('div.row.wrap',{},...shuf(ws).map(w=>mkb(w,0))));miu(SAY.match)})}
+  frame(null,h('div.row.pics',{},...shuf(ws).map(w=>mkb(w,1))),h('div.row.wrap',{},...shuf(ws).map(w=>mkb(w,0))));first?miu(SAY.match):bubble(SAY.match)})}
 // lật thẻ
-export async function memory(ws){ws=uniq(ws).slice(0,4);await new Promise(r=>{let op=[],left=ws.length,lock=false;const cs=shuf(ws.flatMap(w=>[[w,0],[w,1]])).map(([w,k])=>{const b=h('button.flip',{},h('div.fi',{},h('div.fr',{},h('span',{},'🪷')),h('div.bk',{},k?img(w):word(w))));b.onclick=async()=>{if(lock||b.o)return;b.o=1;b.classList.add('open');fx('flip');op.push([b,w]);if(op.length===2){lock=true;const [x,y]=op;op=[];await seq([250,w]);if(x[1]===y[1]){[x[0],y[0]].forEach(e=>e.classList.add('good'));fx('ok');if(!--left){await praise();r()}}else{await seq([350]);[x[0],y[0]].forEach(e=>{e.o=0;e.classList.remove('open')})}lock=false}else seq([w])};return b});frame(null,h('div.mem',{},...cs));miu(SAY.memory)})}
+export async function memory(ws){ws=uniq(ws).slice(0,6);await new Promise(r=>{let op=[],left=ws.length,lock=false;const cs=shuf(ws.flatMap(w=>[[w,0],[w,1]])).map(([w,k])=>{const b=h('button.flip',{},h('div.fi',{},h('div.fr',{},h('span',{},'🪷')),h('div.bk',{},k?img(w):word(w))));b.onclick=async()=>{if(lock||b.o)return;b.o=1;b.classList.add('open');fx('flip');op.push([b,w]);if(op.length===2){lock=true;const [x,y]=op;op=[];await seq([250,w]);if(x[1]===y[1]){[x[0],y[0]].forEach(e=>e.classList.add('good'));fx('ok');if(!--left){await praise();r()}}else{await seq([350]);[x[0],y[0]].forEach(e=>{e.o=0;e.classList.remove('open')})}lock=false}else seq([w])};return b});frame(null,h('div.mem'+(ws.length>4?'.m6':''),{},...cs));miu(SAY.memory)})}
 // xếp câu
 export async function order(s){const ws=s.replace(/[.!?]/g,'').split(/\s+/);const full=s;await new Promise(r=>{let i=0;const line=h('div.line');const ts=shuf(ws.map((w,j)=>[w,j])).map(([w])=>{const b=h('button.wcard.sm',{},w);b.onclick=async()=>{if(b.u)return;if(w===ws[i]){b.u=1;b.classList.add('used');fx('pop');line.append(h('span.kw',{},w));i++;if(i===ws.length){await seq([full]);await praise();r()}}else{fx('no');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);seq([full])}};return b});
   frame(null,h('button.ear.sm',{onclick:()=>seq([full])},'🔊'),line,h('div.row.wrap',{},...ts));miu(SAY.order,full)})}
 // chính tả c/k g/gh ng/ngh
-export async function ruleG(){const R=[['cá','c','k',0],['kì đà','k','c',0],['gà','g','gh',1],['ghế','gh','g',1],['ngô','ng','ngh',2],['nghé','ngh','ng',2]];
+export async function ruleG(n=83){const G3=[['c','k'],['g','gh'],['ng','ngh']];const W=wordsUpTo(Math.max(29,n)).filter(w=>G3.some(x=>x.includes(parse(sylOf(w)[0]).i)));
+  const R=shuf(uniq([...draw(W.filter(w=>/^(k|gh|ngh)[eêi]/.test(parse(sylOf(w)[0]).b)),5),...draw(W,6)])).slice(0,9).map(w=>{const a=parse(sylOf(w)[0]).i,k=G3.findIndex(x=>x.includes(a));return [w,a,G3[k].find(x=>x!==a),k]});
   await go(R,async([w,a,b,k],i)=>{const o=shuf([a,b]);const blank=h('span.blank',{},'?');const els=o.map(x=>h('button.tile.i',{},x));frame(null,h('div.bl',{},h('div.card.mid',{onclick:()=>seq([w])},img(w)),h('div.bigword',{},blank,h('span.cv',{},w.slice(a.length)))),h('div.tiles',{},...els),h('div.hint',{},['c / k','g / gh','ng / ngh'][k]+': viết '+['k','gh','ngh'][k]+' khi đứng trước e, ê, i'));dotsX();miu(...(a.length>1||a==='k'?[RULES[k]]:[]),w);await choose(els,els[o.indexOf(a)],()=>{blank.replaceChildren(h('span.ci',{},a));return seq([w])})})}
 // nghe tìm tranh có âm (bài 1)
 export async function listenPic(l){const u=l.u[0];const els=l.w.map(([w])=>{const b=h('button.card.cap',{},img(w),h('div.capt',{},word(w)));return b});frame(h('button.ask',{onclick:()=>seq([sayU(u)])},h('i',{},'🔊'),h('span.cv',{},u)),h('div.row',{},...els));
@@ -68,7 +75,7 @@ const wait=pause;
 export const egg=u=>new Promise(r=>{let k=0;const b=h('button.egg',{},prop('trung'));b.onclick=async()=>{if(k>=3)return;k++;fx('pop');b.classList.remove('wob');void b.offsetWidth;b.classList.add('wob');b.style.setProperty('--k',k);if(k===3){fx('star');b.replaceChildren(prop('trungvo'),h('span.born',{},u));kit('jump');await seq([sayU(u)]);await wait(500);r()}};
   frame(null,b,h('div.hint',{},'Gõ 3 lần vào quả trứng'));miu(SAY.egg)});
 // Đập niêu: nghe tiếng, đập đúng niêu
-export async function pots(sy,pool){sy=uniq(sy).slice(0,5);await go(sy,async(w,i)=>{const o=shuf([w,...shuf(uniq(pool).filter(x=>x!==w)).slice(0,3)]);const els=o.map((x,j)=>h('button.pot',{style:`--d:${j*.35}s`},prop('nieu'),h('span',{},syl(x))));
+export async function pots(sy,pool){sy=uniq(sy).slice(0,8);await go(sy,async(w,i)=>{const o=shuf([w,...near(w,pool,3)]);const els=o.map((x,j)=>h('button.pot',{style:`--d:${j*.35}s`},prop('nieu'),h('span',{},syl(x))));
   frame(null,h('div.beam',{},...els),h('button.ear.sm',{onclick:()=>seq([w])},'🔊'));dotsX();miu(...(i?[]:[SAY.pots]),w);if(i)bubble(SAY.pots);
   await new Promise(r=>{let lock=false,miss=0;els[o.indexOf(w)].ok=1;els.forEach((e,j)=>e.onclick=async()=>{if(lock)return;if(o[j]===w){lock=true;fx('pop');e.classList.add('brk');e.replaceChildren(prop('nieuvo'),h('span',{},syl(w)));mk(w,!miss);await seq([w]);await praise();r()}else{miss++;fx('no');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);seq([o[j],250,w])}})})})}
 // Kéo co với chuột: chọn đúng tranh thì phe Miu thắng dần

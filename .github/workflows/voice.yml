@@ -5,22 +5,34 @@ on:
     paths: [voice/phrases.json, tools/make_voice.py, .github/workflows/voice.yml]
   workflow_dispatch:
 permissions: {contents: write, actions: write}
-concurrency: {group: voice}
+concurrency: {group: voice, cancel-in-progress: true}
 jobs:
-  voice:
+  thu:
     runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {phan: [0, 1, 2, 3]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install gTTS && (which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg))
-      - run: PHUT=25 python tools/make_voice.py
-      - name: Lưu
+      - run: touch /tmp/moc && sleep 1 && PHAN=${{ matrix.phan }}/4 PHUT=40 python tools/make_voice.py && mkdir -p /tmp/moi && find web/vo -name '*.mp3' -newer /tmp/moc -exec cp {} /tmp/moi/ \;
+      - uses: actions/upload-artifact@v4
+        with: {name: 'vo-${{ matrix.phan }}', path: /tmp/moi, if-no-files-found: ignore, retention-days: 2}
+  luu:
+    needs: thu
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'vo-*', path: web/vo, merge-multiple: true}
+      - name: Kiểm tra đủ giọng, lưu, dựng APK
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
+          python3 tools/audit_voice.py --so
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A web/vo; git diff --cached --quiet && exit 0
-          git commit -qm "Cập nhật gói giọng đọc (tự động)"; for k in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort || true; sleep 5; done
-          L=$(python3 -c "import json;print(json.load(open('web/vo/times.json'))['thieu'])"); echo "còn thiếu $L"
+          git add -A web/vo; git diff --cached --quiet || git commit -qm "Cập nhật gói giọng đọc (tự động)"
+          for k in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; git rebase --abort || true; sleep 5; done
           gh workflow run build-apk.yml --ref main
-          if [ "$L" -gt 0 ]; then sleep 240; gh workflow run voice.yml --ref main; fi
+          if [ "$(cat /tmp/thieu)" -gt 0 ]; then sleep 120; gh workflow run voice.yml --ref main; fi
